@@ -1,3 +1,4 @@
+<?php session_start(); // precisa vir antes de qualquer saída HTML (a filial é lida da sessão) ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
