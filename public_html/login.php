@@ -1,18 +1,22 @@
 <?php
-session_start();
+require_once 'tinyAuth.php';
 
-$client_id = "tiny-api-38a60a1b0b0aaf9d1a7ab2249aa050172e0828ff-1788348202";
-$redirect_uri = "https://grupocavalcante.net.br/integracao.php";
+// A filial vem do usuário logado (GP@SP / GP@SC)
+$filial = tinyFilialAtual();
+$credenciais = tinyCredenciais($filial);
+
+// state anti-CSRF: guarda um valor aleatório na sessão e a filial junto
+$_SESSION['tiny_oauth_state'] = bin2hex(random_bytes(16));
+$state = $filial . '.' . $_SESSION['tiny_oauth_state'];
 
 // URL de autorização oficial da API Tiny 3.0 (OpenID Connect)
 $auth_url = "https://accounts.tiny.com.br/realms/tiny/protocol/openid-connect/auth?" . http_build_query([
-    "client_id" => $client_id,
-    "redirect_uri" => $redirect_uri,
+    "client_id" => $credenciais['client_id'],
+    "redirect_uri" => TINY_REDIRECT_URI,
     "response_type" => "code",
     "scope" => "openid", // necessário para usar a API
-    "state" => "123"
+    "state" => $state
 ]);
-var_dump($auth_url);
 header("Location: $auth_url");
 exit;
 ?>

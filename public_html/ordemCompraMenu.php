@@ -176,6 +176,7 @@
 
                         $response = curl_exec($curl);
                         $err = curl_error($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
                         curl_close($curl);
 
                         if ($err):
@@ -245,6 +246,11 @@
                                     </table>
                                 </div>
 
+                            <?php elseif ($httpCode >= 400 || !is_array($dados)): ?>
+                                <div class="alert alert-danger mt-3">
+                                    <i class="bi bi-x-octagon-fill"></i> A API do Tiny retornou erro (HTTP <?= (int)$httpCode ?>) para a filial <?= htmlspecialchars(tinyFilialAtual()) ?>.
+                                    <pre class="mb-0 mt-2 small"><?= htmlspecialchars($response) ?></pre>
+                                </div>
                             <?php elseif (isset($dados['mensagem'])): ?>
                                 <div class="alert alert-warning text-center mt-3">
                                     <i class="bi bi-exclamation-triangle-fill"></i> Retorno da API: <?= htmlspecialchars($dados['mensagem']) ?>
@@ -289,15 +295,7 @@
 
         // Intercepta o envio do formulário 2 para garantir que o usuário fez tudo certo
         document.getElementById('form2').addEventListener('submit', function(evento) {
-            var inputArquivo = document.getElementById('XLS');
             var idOculto = document.getElementById('idOrdemOculto');
-
-            // Verifica se o arquivo foi anexado
-            if (!inputArquivo.value) {
-                evento.preventDefault(); // Trava o envio
-                alert('Por favor, importe a lista de preços (.xls) antes de consultar.');
-                return;
-            }
 
             // Verifica se alguma ordem foi clicada na tabela
             if (idOculto.value === '') {

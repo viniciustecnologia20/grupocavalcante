@@ -1,36 +1,61 @@
 <?php
 // Arquivo: tinyAuth.php
 
-function obterTokenValidoTiny() {
-    // Mesmas credenciais que você usou no integracao.php
-    $client_id = "tiny-api-38a60a1b0b0aaf9d1a7ab2249aa050172e0828ff-1788348202"; 
-    $client_secret = "1NfDalQoF1n3AFnBBlq1IdOmxHovCUu6"; 
-    
-    $arquivoTokens = __DIR__ . '/tiny_tokens.json';
+const TINY_TOKEN_URL = "https://accounts.tiny.com.br/realms/tiny/protocol/openid-connect/token";
+const TINY_REDIRECT_URI = "https://grupocavalcante.net.br/integracao.php";
+
+// Descobre a filial (SP/SC) a partir do usuário logado (GP@SP / GP@SC)
+function tinyFilialAtual() {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+
+    $mapa = ['GP@SP' => 'SP', 'GP@SC' => 'SC'];
+    $usuario = $_SESSION['UsuarioNome'] ?? '';
+
+    if (!isset($mapa[$usuario])) {
+        die("Não foi possível identificar a filial do usuário logado. Faça login novamente.");
+    }
+    return $mapa[$usuario];
+}
+
+function tinyCredenciais($filial) {
+    $config = require __DIR__ . '/tiny_config.php';
+
+    if (!isset($config[$filial])) {
+        die("Filial desconhecida: " . htmlspecialchars($filial));
+    }
+    return $config[$filial];
+}
+
+function tinyArquivoTokens($filial) {
+    return __DIR__ . '/tiny_tokens_' . $filial . '.json';
+}
+
+function obterTokenValidoTiny($filial = null) {
+    $filial = $filial ?? tinyFilialAtual();
+    $credenciais = tinyCredenciais($filial);
+    $arquivoTokens = tinyArquivoTokens($filial);
 
     if (!file_exists($arquivoTokens)) {
-        die("Tokens não encontrados. Você precisa rodar o login.php para fazer a autorização inicial.");
+        die("Tokens da filial $filial não encontrados. Você precisa rodar o login.php para fazer a autorização inicial.");
     }
 
     $dados = json_decode(file_get_contents($arquivoTokens), true);
-    
+
     // Verifica se o token ainda é válido (com margem de 5 minutos / 300 segundos)
     if (time() < ($dados['expires_at'] - 300)) {
-        return $dados['access_token']; 
+        return $dados['access_token'];
     }
 
     // Se chegou aqui, o access_token expirou. Vamos usar o refresh_token!
-    $url = "https://accounts.tiny.com.br/realms/tiny/protocol/openid-connect/token";
-
-    $curl = curl_init($url);
+    $curl = curl_init(TINY_TOKEN_URL);
     curl_setopt_array($curl, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CUSTOMREQUEST => "POST",
         CURLOPT_HTTPHEADER => ["Content-Type: application/x-www-form-urlencoded"],
         CURLOPT_POSTFIELDS => http_build_query([
             'grant_type' => 'refresh_token',
-            'client_id' => $client_id,
-            'client_secret' => $client_secret,
+            'client_id' => $credenciais['client_id'],
+            'client_secret' => $credenciais['client_secret'],
             'refresh_token' => $dados['refresh_token']
         ])
     ]);
@@ -48,11 +73,11 @@ function obterTokenValidoTiny() {
     // Se a renovação deu certo, salva os novos dados
     if (isset($novoRetorno['access_token'])) {
         $dados['access_token'] = $novoRetorno['access_token'];
-        
+
         if (isset($novoRetorno['refresh_token'])) {
             $dados['refresh_token'] = $novoRetorno['refresh_token'];
         }
-        
+
         $dados['expires_at'] = time() + $novoRetorno['expires_in'];
 
         // Sobrescreve o arquivo com os tokens novos
@@ -60,7 +85,7 @@ function obterTokenValidoTiny() {
 
         return $dados['access_token'];
     } else {
-        die("Falha ao renovar o token. O Refresh Token pode ter expirado (passou mais de 24h). Faça login novamente. Resposta: " . $response);
+        die("Falha ao renovar o token da filial $filial. O Refresh Token pode ter expirado (passou mais de 24h). Faça login novamente. Resposta: " . $response);
     }
 }
 ?>
