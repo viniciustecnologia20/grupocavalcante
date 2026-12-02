@@ -1,5 +1,4 @@
 name: Deploy via ftp
-workflow_dispatch:
 on: 
   push:
     branches:
