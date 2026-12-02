@@ -9,5 +9,4 @@ analysis
 /.idea
 
 # Credenciais e tokens da API Tiny
-tiny_config.php
 tiny_tokens*.json
