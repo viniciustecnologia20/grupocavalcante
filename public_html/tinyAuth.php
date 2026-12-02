@@ -18,7 +18,11 @@ function tinyFilialAtual() {
 }
 
 function tinyCredenciais($filial) {
-    $config = require __DIR__ . '/tiny_config.php';
+    $arquivoConfig = __DIR__ . '/tiny_config.php';
+    if (!file_exists($arquivoConfig)) {
+        die("Arquivo tiny_config.php não encontrado no servidor. Ele não vai pelo git: envie-o manualmente.");
+    }
+    $config = require $arquivoConfig;
 
     if (!isset($config[$filial])) {
         die("Filial desconhecida: " . htmlspecialchars($filial));
