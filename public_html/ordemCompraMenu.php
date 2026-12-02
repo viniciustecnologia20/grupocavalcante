@@ -176,6 +176,7 @@
 
                         $response = curl_exec($curl);
                         $err = curl_error($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
                         curl_close($curl);
 
                         if ($err):
@@ -245,6 +246,11 @@
                                     </table>
                                 </div>
 
+                            <?php elseif ($httpCode >= 400 || !is_array($dados)): ?>
+                                <div class="alert alert-danger mt-3">
+                                    <i class="bi bi-x-octagon-fill"></i> A API do Tiny retornou erro (HTTP <?= (int)$httpCode ?>) para a filial <?= htmlspecialchars(tinyFilialAtual()) ?>.
+                                    <pre class="mb-0 mt-2 small"><?= htmlspecialchars($response) ?></pre>
+                                </div>
                             <?php elseif (isset($dados['mensagem'])): ?>
                                 <div class="alert alert-warning text-center mt-3">
                                     <i class="bi bi-exclamation-triangle-fill"></i> Retorno da API: <?= htmlspecialchars($dados['mensagem']) ?>
