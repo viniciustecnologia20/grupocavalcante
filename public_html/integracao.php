@@ -1,5 +1,5 @@
 <?php
-session_start(); // necessário para validar o state gravado pelo login.php
+session_start(); // necessário para validar o state gravado pelo login.phpp
 require_once 'tinyAuth.php';
 
 // 1. Verifica se o Tiny mandou o 'code' na URL
