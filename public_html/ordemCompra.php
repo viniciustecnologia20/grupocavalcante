@@ -218,10 +218,29 @@ if (!empty($itensOrdem)) {
                                     // Recupera os dados completos do produto
                                     $dadosExtrasAPI = $detalhesProdutos[$idProdutoAtual] ?? null;
 
-                                    // 2. Busca o código do produto no fornecedor (pegando do primeiro fornecedor do array, se existir)
+                                    // 2. Busca o código do produto no fornecedor (percorre todos e ignora entradas vazias)
                                     $codigoFornecedor = '-';
-                                    if (!empty($dadosExtrasAPI['fornecedores'][0]['codigoProdutoNoFornecedor'])) {
-                                        $codigoFornecedor = htmlspecialchars($dadosExtrasAPI['fornecedores'][0]['codigoProdutoNoFornecedor']);
+                                    $idFornecedorOC = $dadosOrdem['fornecedor']['id'] ?? null;
+
+                                    if (!empty($dadosExtrasAPI['fornecedores']) && is_array($dadosExtrasAPI['fornecedores'])) {
+                                        foreach ($dadosExtrasAPI['fornecedores'] as $forn) {
+                                            $cod = trim((string)($forn['codigoProdutoNoFornecedor'] ?? ''));
+
+                                            if ($cod === '') {
+                                                continue;
+                                            }
+
+                                            // Prioriza o código se o fornecedor bater com o fornecedor desta Ordem de Compra
+                                            if ($idFornecedorOC && ($forn['id'] ?? null) == $idFornecedorOC) {
+                                                $codigoFornecedor = htmlspecialchars($cod);
+                                                break;
+                                            }
+
+                                            // Plano B: guarda o primeiro código preenchido que encontrar (caso seja de outro fornecedor)
+                                            if ($codigoFornecedor === '-') {
+                                                $codigoFornecedor = htmlspecialchars($cod);
+                                            }
+                                        }
                                     }
 
                                     // Acessa o preço de venda e promocional
