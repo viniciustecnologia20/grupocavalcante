@@ -20,7 +20,7 @@ print "Conexão e Seleção OK!";*/
 
   // Validação do usuário/senha digitados
   echo $usuario . $senha;
-  $sql = "SELECT `id`, `nome`, `nivel` FROM `usuarios` WHERE (`usuario` = '".$usuario ."') AND (`senha` = '". $senha ."') AND (`ativo` = 1) LIMIT 1";
+  $sql = "SELECT `id`, `usuario`, `nome`, `nivel` FROM `usuarios` WHERE (`usuario` = '".$usuario ."') AND (`senha` = '". $senha ."') AND (`ativo` = 1) LIMIT 1";
   $query = mysqli_query($connect,$sql);
   var_dump($query);
   if (mysqli_num_rows($query) != 1) {
@@ -37,6 +37,7 @@ print "Conexão e Seleção OK!";*/
 
       // Salva os dados encontrados na sessão
       $_SESSION['UsuarioID'] = $resultado['id'];
+      $_SESSION['UsuarioLogin'] = $resultado['usuario'];
       $_SESSION['UsuarioNome'] = $resultado['nome'];
       $_SESSION['UsuarioNivel'] = $resultado['nivel'];
 

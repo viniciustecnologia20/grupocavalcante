@@ -9,12 +9,12 @@ function tinyFilialAtual() {
     if (session_status() === PHP_SESSION_NONE) session_start();
 
     $mapa = ['GP@SP' => 'SP', 'GP@SC' => 'SC'];
-    $usuario = $_SESSION['UsuarioNome'] ?? '';
+    $login = $_SESSION['UsuarioLogin'] ?? '';
 
-    if (!isset($mapa[$usuario])) {
+    if (!isset($mapa[$login])) {
         die("Não foi possível identificar a filial do usuário logado. Faça login novamente.");
     }
-    return $mapa[$usuario];
+    return $mapa[$login];
 }
 
 function tinyCredenciais($filial) {
